@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101327">
+    <title>AI CHATBOT</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-synthesis: none;
+            text-rendering: optimizeLegibility;
+            --text: #f7f7ff;
+            --muted: #a6a8c3;
+            --glass: rgba(22, 24, 48, 0.73);
+            --line: rgba(255, 255, 255, 0.11);
+            --accent: #a991ff;
+            --accent-bright: #d4a7ff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 14% 10%, rgba(89, 73, 177, 0.28), transparent 36%),
+                radial-gradient(ellipse at 89% 88%, rgba(16, 137, 157, 0.19), transparent 34%),
+                #101327;
+        }
+
+        button,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            color: inherit;
+        }
+
+        .ambient {
+            position: fixed;
+            z-index: -1;
+            width: 28rem;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            filter: blur(85px);
+            opacity: 0.38;
+            pointer-events: none;
+            animation: drift 18s ease-in-out infinite alternate;
+        }
+
+        .ambient-one {
+            top: -15rem;
+            left: -10rem;
+            background: #7759f5;
+        }
+
+        .ambient-two {
+            right: -15rem;
+            bottom: -17rem;
+            background: #18aeba;
+            animation-delay: -8s;
+        }
+
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: min(100% - 40px, 1100px);
+            height: 100vh;
+            min-height: 0;
+            margin: 0 auto;
+            padding: 26px 0 22px;
+        }
+
+        .topbar,
+        .brand,
+        .topbar-actions,
+        .chat-heading,
+        .chat-tools,
+        .message-row,
+        .message-meta,
+        .composer-title,
+        .input-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .topbar {
+            justify-content: space-between;
+            min-height: 52px;
+            margin-bottom: 22px;
+        }
+
+        .brand {
+            gap: 11px;
+            color: var(--text);
+            font-size: 17px;
+            font-weight: 720;
+            letter-spacing: -0.04em;
+            text-decoration: none;
+        }
+
+        .brand-mark,
+        .bot-avatar {
+            display: grid;
+            flex: 0 0 auto;
+            place-items: center;
+            color: white;
+            background: linear-gradient(145deg, #9c7bff, #6457df 54%, #36b8d3);
+            box-shadow: 0 7px 24px rgba(121, 100, 246, 0.35);
+        }
+
+        .brand-mark {
+            width: 38px;
+            height: 38px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 13px;
+        }
+
+        .topbar-actions {
+            gap: 14px;
+        }
+
+        .connection-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #c7c9dd;
+            font-size: 12px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #67e8b1;
+            box-shadow: 0 0 12px rgba(103, 232, 177, 0.76);
+        }
+
+        .new-chat-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 38px;
+            padding: 0 13px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.055);
+            color: #e8e8f5;
+            cursor: pointer;
+            transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+        }
+
+        .new-chat-button:hover {
+            transform: translateY(-1px);
+            border-color: rgba(185, 169, 255, 0.42);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-window {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            min-height: 0;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 25px;
+            background: linear-gradient(145deg, rgba(32, 34, 64, 0.78), rgba(18, 20, 42, 0.79));
+            box-shadow: 0 28px 90px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+        }
+
+        .chat-heading {
+            justify-content: space-between;
+            gap: 20px;
+            min-height: 95px;
+            padding: 18px 27px;
+            border-bottom: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.025);
+        }
+
+        .chat-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .bot-avatar {
+            width: 47px;
+            height: 47px;
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 17px;
+        }
+
+        .chat-title {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 650;
+            letter-spacing: -0.02em;
+        }
+
+        .chat-subtitle {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .chat-tools {
+            gap: 7px;
+            color: #c1c2d6;
+            font-size: 12px;
+        }
+
+        .sparkle {
+            color: #e1b8ff;
+        }
+
+        .conversation {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 28px clamp(18px, 6vw, 76px) 22px;
+            scrollbar-color: rgba(190, 183, 240, 0.32) transparent;
+            scrollbar-width: thin;
+        }
+
+        .conversation-date {
+            margin: 0 0 25px;
+            color: #8689a8;
+            font-size: 11px;
+            text-align: center;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .message-row {
+            align-items: flex-start;
+            gap: 12px;
+            margin: 0 0 22px;
+            animation: message-in 280ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .message-content {
+            max-width: min(78%, 610px);
+        }
+
+        .message-row.user .message-content {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .message-meta {
+            gap: 9px;
+            margin: 0 0 7px 2px;
+            color: #a6a8c3;
+            font-size: 11px;
+        }
+
+        .message-row.user .message-meta {
+            margin-right: 3px;
+        }
+
+        .message-meta strong {
+            color: #e4e1ff;
+            font-weight: 600;
+        }
+
+        .message-meta time {
+            color: #8588a5;
+        }
+
+        .message-bubble {
+            padding: 13px 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 4px 17px 17px 17px;
+            background: rgba(255, 255, 255, 0.075);
+            color: #f0f0fb;
+            font-size: 14px;
+            line-height: 1.65;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .message-bubble p {
+            margin: 0;
+        }
+
+        .message-row.user .message-bubble {
+            border-color: rgba(181, 158, 255, 0.27);
+            border-radius: 17px 4px 17px 17px;
+            background: linear-gradient(135deg, rgba(126, 103, 237, 0.88), rgba(103, 82, 209, 0.78));
+            box-shadow: 0 8px 25px rgba(88, 68, 191, 0.17);
+        }
+
+        .message-row.error .message-bubble {
+            border-color: rgba(255, 132, 151, 0.3);
+            background: rgba(139, 53, 75, 0.22);
+        }
+
+        .bot-avatar.small {
+            width: 31px;
+            height: 31px;
+            margin-top: 21px;
+            border-radius: 11px;
+        }
+
+        .user-avatar {
+            display: grid;
+            flex: 0 0 auto;
+            width: 31px;
+            height: 31px;
+            margin-top: 21px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #dedcf5;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            height: 20px;
+        }
+
+        .typing-indicator span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #c5b5ff;
+            animation: typing 1s infinite ease-in-out;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 130ms;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 260ms;
+        }
+
+        .quick-prompts {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            margin: 3px 0 6px 43px;
+            animation: message-in 400ms ease both;
+        }
+
+        .quick-prompts[hidden] {
+            display: none;
+        }
+
+        .prompt-chip {
+            padding: 9px 13px;
+            border: 1px solid rgba(189, 177, 255, 0.19);
+            border-radius: 999px;
+            background: rgba(129, 111, 214, 0.095);
+            color: #d7d1f6;
+            font-size: 12px;
+            cursor: pointer;
+            transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+        }
+
+        .prompt-chip:hover {
+            transform: translateY(-2px);
+            border-color: rgba(190, 170, 255, 0.55);
+            background: rgba(143, 123, 238, 0.2);
+        }
+
+        .composer-area {
+            padding: 14px clamp(16px, 5vw, 55px) 18px;
+            border-top: 1px solid var(--line);
+            background: rgba(9, 11, 29, 0.19);
+        }
+
+        .composer-title {
+            justify-content: space-between;
+            margin: 0 3px 9px;
+            color: #c4c5dc;
+            font-size: 11px;
+        }
+
+        .composer-title span:last-child {
+            color: #8587a2;
+        }
+
+        .input-row {
+            gap: 10px;
+            min-height: 58px;
+            padding: 7px 8px 7px 17px;
+            border: 1px solid rgba(191, 179, 255, 0.22);
+            border-radius: 17px;
+            background: rgba(255, 255, 255, 0.075);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 9px 24px rgba(0, 0, 0, 0.12);
+            transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        .input-row:focus-within {
+            border-color: rgba(178, 154, 255, 0.66);
+            background: rgba(255, 255, 255, 0.095);
+            box-shadow: 0 0 0 3px rgba(151, 122, 255, 0.12), 0 9px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .input-row textarea {
+            flex: 1;
+            min-width: 0;
+            max-height: 140px;
+            padding: 9px 0;
+            resize: none;
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .input-row textarea::placeholder {
+            color: #9395b1;
+        }
+
+        .send-button {
+            display: grid;
+            flex: 0 0 auto;
+            width: 42px;
+            height: 42px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 13px;
+            background: linear-gradient(145deg, #ac8cff, #7663e8 68%, #6a83e9);
+            color: white;
+            box-shadow: 0 5px 18px rgba(127, 100, 232, 0.36);
+            cursor: pointer;
+            transition: transform 150ms ease, filter 150ms ease, opacity 150ms ease;
+        }
+
+        .send-button:hover:not(:disabled) {
+            transform: translateY(-1px) scale(1.03);
+            filter: brightness(1.12);
+        }
+
+        .send-button:disabled {
+            opacity: 0.58;
+            cursor: wait;
+        }
+
+        .send-button:focus-visible,
+        .new-chat-button:focus-visible,
+        .prompt-chip:focus-visible {
+            outline: 2px solid #dacbff;
+            outline-offset: 3px;
+        }
+
+        .composer-note {
+            margin: 9px 2px 0;
+            color: #81839f;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        @keyframes drift {
+            from { transform: translate3d(-12px, -8px, 0) scale(0.95); }
+            to { transform: translate3d(38px, 28px, 0) scale(1.12); }
+        }
+
+        @keyframes message-in {
+            from { opacity: 0; transform: translateY(9px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.38; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-4px); }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                overflow: auto;
+            }
+
+            .app-shell {
+                width: 100%;
+                height: 100dvh;
+                min-height: 500px;
+                padding: 12px 10px;
+            }
+
+            .topbar {
+                min-height: 44px;
+                margin-bottom: 12px;
+                padding: 0 3px;
+            }
+
+            .brand-mark {
+                width: 34px;
+                height: 34px;
+            }
+
+            .brand {
+                font-size: 15px;
+            }
+
+            .connection-status {
+                font-size: 0;
+            }
+
+            .status-dot {
+                width: 8px;
+                height: 8px;
+            }
+
+            .new-chat-button {
+                min-height: 35px;
+                padding: 0 10px;
+                font-size: 12px;
+            }
+
+            .chat-window {
+                border-radius: 20px;
+            }
+
+            .chat-heading {
+                min-height: 78px;
+                padding: 13px 16px;
+            }
+
+            .bot-avatar {
+                width: 41px;
+                height: 41px;
+                border-radius: 14px;
+            }
+
+            .chat-title {
+                font-size: 15px;
+            }
+
+            .chat-subtitle {
+                font-size: 11px;
+            }
+
+            .chat-tools {
+                font-size: 0;
+            }
+
+            .conversation {
+                padding: 22px 15px 14px;
+            }
+
+            .message-content {
+                max-width: 84%;
+            }
+
+            .message-bubble {
+                padding: 11px 13px;
+                font-size: 13px;
+            }
+
+            .quick-prompts {
+                gap: 7px;
+                margin-left: 42px;
+            }
+
+            .prompt-chip {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+
+            .composer-area {
+                padding: 12px 12px 13px;
+            }
+
+            .input-row {
+                min-height: 54px;
+                padding-left: 13px;
+            }
+
+            .send-button {
+                width: 39px;
+                height: 39px;
+            }
+        }
+
+        @media (max-height: 520px) and (min-width: 601px) {
+            .app-shell {
+                padding: 8px 0;
+            }
+
+            .topbar {
+                min-height: 40px;
+                margin-bottom: 8px;
+            }
+
+            .chat-heading {
+                min-height: 72px;
+                padding: 10px 22px;
+            }
+
+            .conversation {
+                padding-top: 14px;
+                padding-bottom: 12px;
+            }
+
+            .composer-area {
+                padding: 8px 30px 10px;
+            }
+
+            .composer-title {
+                margin-bottom: 6px;
+            }
+
+            .input-row {
+                min-height: 48px;
+            }
+
+            .input-row textarea {
+                padding: 6px 0;
+            }
+
+            .composer-note {
+                margin-top: 6px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <main class="app-shell">
+        <header class="topbar">
+            <a class="brand" href="{% url 'home' %}" aria-label="Nova chat home">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="21" height="21" fill="none">
+                        <path d="M12 2.8 14.1 9.9 21.2 12l-7.1 2.1L12 21.2l-2.1-7.1L2.8 12l7.1-2.1L12 2.8Z" fill="currentColor"/>
+                        <path d="m19 2 .7 2.3L22 5l-2.3.7L19 8l-.7-2.3L16 5l2.3-.7L19 2Z" fill="currentColor" opacity=".7"/>
+                    </svg>
+                </span>
+                <span>BOT<span class="sparkle"></span></span>
+            </a>
+            <div class="topbar-actions">
+                <button class="new-chat-button" id="new-chat" type="button">
+                    <svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true">
+                        <path d="M10 4v12M4 10h12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    </svg>
+                    New chat
+                </button>
+            </div>
+        </header>
+
+        <section class="chat-window" aria-label="Chat with Nova">
+            <header class="chat-heading">
+                <div class="chat-identity">
+                    <span class="bot-avatar" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="23" height="23" fill="none">
+                            <path d="M12 3v2.2M5.6 9.1h12.8v7.6a2 2 0 0 1-2 2H7.6a2 2 0 0 1-2-2V9.1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M9 13h.01M15 13h.01M9.5 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            <path d="M3.5 12v2M20.5 12v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <div>
+                        <h1 class="chat-title">Chat with BOT</h1>
+                        <p class="chat-subtitle">A little curiosity goes a long way.</p>
+                    </div>
+                </div>
+                <div class="chat-tools" aria-label="Assistant powered by AI">
+                    <svg viewBox="0 0 18 18" width="16" height="16" fill="none" aria-hidden="true">
+                        <path d="m9 1.8 1.7 5.5 5.5 1.7-5.5 1.7L9 16.2l-1.7-5.5L1.8 9l5.5-1.7L9 1.8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+                    </svg>
+                    Powered by AI
+                </div>
+            </header>
+
+            <div class="conversation" id="conversation" role="log" aria-live="polite" aria-relevant="additions text" aria-label="Conversation">
+                <p class="conversation-date">A fresh conversation</p>
+
+                <article class="message-row assistant" data-welcome>
+                    <span class="bot-avatar small" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="17" height="17" fill="none">
+                            <path d="M12 3v2.2M5.6 9.1h12.8v7.6a2 2 0 0 1-2 2H7.6a2 2 0 0 1-2-2V9.1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M9 13h.01M15 13h.01M9.5 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                        </svg>
+                    </span>
+                    <div class="message-content">
+                        <div class="message-meta"><strong>BOT</strong><time>Just now</time></div>
+                        <div class="message-bubble"><p id="initial-response" data-response>{{ result }}</p></div>
+                    </div>
+                </article>
+
+                <div class="quick-prompts" id="quick-prompts" aria-label="Try asking">
+                    <button class="prompt-chip" type="button" data-prompt="Give me a fun fact">✨ Give me a fun fact</button>
+                    <button class="prompt-chip" type="button" data-prompt="Help me brainstorm an idea">💡 Brainstorm an idea</button>
+                    <button class="prompt-chip" type="button" data-prompt="Explain something in a simple way">🌱 Explain something simply</button>
+                </div>
+            </div>
+
+            <footer class="composer-area">
+                <div class="composer-title">
+                    <label for="userInput">Your message</label>
+                    <span>Enter to send · Shift + Enter for a new line</span>
+                </div>
+                <form id="chat-form" method="post" action="{% url 'home' %}">
+                    {% csrf_token %}
+                    <div class="input-row">
+                        <textarea id="userInput" name="message" rows="1" maxlength="2000" placeholder="Ask anything..." aria-label="Your message" required></textarea>
+                        <button class="send-button" type="submit" aria-label="Send message">
+                            <svg viewBox="0 0 22 22" width="19" height="19" fill="none" aria-hidden="true">
+                                <path d="M19 3 10.2 19l-2-6.2L2 10.7 19 3Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="m8.2 12.8 5-4.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </form>
+                <p class="composer-note">BOT can make mistakes. Check important information.</p>
+            </footer>
+        </section>
+    </main>
+
+    <script>
+        const form = document.getElementById("chat-form");
+        const input = document.getElementById("userInput");
+        const conversation = document.getElementById("conversation");
+        const quickPrompts = document.getElementById("quick-prompts");
+        const sendButton = form.querySelector('button[type="submit"]');
+        const welcomeMessage = conversation.querySelector("[data-welcome]");
+
+        function currentTime() {
+            return new Intl.DateTimeFormat([], { hour: "numeric", minute: "2-digit" }).format(new Date());
+        }
+
+        function scrollConversationToBottom() {
+            conversation.scrollTo({ top: conversation.scrollHeight, behavior: "smooth" });
+        }
+
+        function createMessage(role, text, isError) {
+            const isUser = role === "user";
+            const row = document.createElement("article");
+            row.className = `message-row ${isUser ? "user" : "assistant"}${isError ? " error" : ""}`;
+
+            const avatar = document.createElement("span");
+            avatar.className = isUser ? "user-avatar" : "bot-avatar small";
+            avatar.setAttribute("aria-hidden", "true");
+            avatar.innerHTML = isUser
+                ? '<svg viewBox="0 0 20 20" width="16" height="16" fill="none"><circle cx="10" cy="6.5" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M4.5 17a5.5 5.5 0 0 1 11 0" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>'
+                : '<svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M12 3v2.2M5.6 9.1h12.8v7.6a2 2 0 0 1-2 2H7.6a2 2 0 0 1-2-2V9.1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 13h.01M15 13h.01M9.5 16h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+
+            const content = document.createElement("div");
+            content.className = "message-content";
+            const meta = document.createElement("div");
+            meta.className = "message-meta";
+            const name = document.createElement("strong");
+            name.textContent = isUser ? "You" : "BOT";
+            const time = document.createElement("time");
+            time.textContent = currentTime();
+            meta.append(name, time);
+
+            const bubble = document.createElement("div");
+            bubble.className = "message-bubble";
+            const paragraph = document.createElement("p");
+            paragraph.textContent = text;
+            bubble.append(paragraph);
+            content.append(meta, bubble);
+            row.append(...(isUser ? [content, avatar] : [avatar, content]));
+            conversation.append(row);
+            scrollConversationToBottom();
+            return row;
+        }
+
+        function createTypingMessage() {
+            const row = createMessage("assistant", "", false);
+            row.classList.add("is-typing");
+            row.querySelector(".message-meta strong").textContent = "BOT is thinking";
+            row.querySelector(".message-meta time").textContent = "";
+            const paragraph = row.querySelector(".message-bubble p");
+            paragraph.className = "typing-indicator";
+            paragraph.setAttribute("aria-label", "BOT is typing");
+            paragraph.innerHTML = "<span></span><span></span><span></span>";
+            return row;
+        }
+
+        document.querySelectorAll("[data-prompt]").forEach((button) => {
+            button.addEventListener("click", () => {
+                input.value = button.dataset.prompt;
+                input.focus();
+                input.dispatchEvent(new Event("input"));
+            });
+        });
+
+        document.getElementById("new-chat").addEventListener("click", () => {
+            conversation.querySelectorAll(".message-row:not([data-welcome])").forEach((message) => message.remove());
+            quickPrompts.hidden = false;
+            input.value = "";
+            input.focus();
+            scrollConversationToBottom();
+        });
+
+        input.addEventListener("input", () => {
+            input.style.height = "auto";
+            input.style.height = `${Math.min(input.scrollHeight, 140)}px`;
+        });
+
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                form.requestSubmit();
+            }
+        });
+
+        form.addEventListener("submit", async (event) => {
+            event.preventDefault();
+            const message = input.value.trim();
+            if (!message || sendButton.disabled) return;
+
+            createMessage("user", message, false);
+            quickPrompts.hidden = true;
+            input.value = "";
+            input.style.height = "auto";
+            const formData = new FormData(form);
+            formData.set("message", message);
+            input.disabled = true;
+            sendButton.disabled = true;
+            const typingMessage = createTypingMessage();
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    body: formData,
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                });
+                if (!response.ok) {
+                    throw new Error(`The chat request failed (HTTP ${response.status}).`);
+                }
+
+                const html = await response.text();
+                const responseDocument = new DOMParser().parseFromString(html, "text/html");
+                const responseElement = responseDocument.querySelector("[data-response]");
+                if (!responseElement) {
+                    throw new Error("The server response did not include a reply.");
+                }
+
+                const generatedText = responseElement.textContent.trim();
+                const reply = generatedText.startsWith(message)
+                    ? generatedText.slice(message.length).trim() || generatedText
+                    : generatedText;
+                if (!reply) {
+                    throw new Error("Nova returned an empty reply.");
+                }
+
+                typingMessage.remove();
+                createMessage("assistant", reply, false);
+            } catch (error) {
+                console.error("Unable to send chat message:", error);
+                typingMessage.remove();
+                createMessage("assistant", "I couldn't reach the chat service. Please try again.", true);
+            } finally {
+                input.disabled = false;
+                sendButton.disabled = false;
+                input.focus();
+            }
+        });
+
+        welcomeMessage.querySelector("time").textContent = currentTime();
+    </script>
+</body>
+</html>
