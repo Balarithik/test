@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#101327">
     <title>AI CHATBOT</title>
     <style>
@@ -495,9 +495,10 @@
 
             .app-shell {
                 width: 100%;
+                height: 100vh;
                 height: 100dvh;
-                min-height: 500px;
-                padding: 12px 10px;
+                min-height: 0;
+                padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
             }
 
             .topbar {
@@ -525,12 +526,13 @@
             }
 
             .new-chat-button {
-                min-height: 35px;
+                min-height: 44px;
                 padding: 0 10px;
                 font-size: 12px;
             }
 
             .chat-window {
+                min-height: 0;
                 border-radius: 20px;
             }
 
@@ -559,10 +561,12 @@
 
             .conversation {
                 padding: 22px 15px 14px;
+                overscroll-behavior: contain;
             }
 
             .message-content {
-                max-width: 84%;
+                min-width: 0;
+                max-width: calc(100% - 43px);
             }
 
             .message-bubble {
@@ -576,6 +580,7 @@
             }
 
             .prompt-chip {
+                min-height: 44px;
                 padding: 8px 10px;
                 font-size: 11px;
             }
@@ -589,9 +594,13 @@
                 padding-left: 13px;
             }
 
+            .input-row textarea {
+                font-size: 16px;
+            }
+
             .send-button {
-                width: 39px;
-                height: 39px;
+                width: 44px;
+                height: 44px;
             }
         }
 
