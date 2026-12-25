@@ -4,8 +4,8 @@ from llm.llm import LLM
 
 # Create your views here.
 def home(request):
-    llm = LLM()
     if request.method == 'POST':
+        llm = LLM()
         result = llm.generate_text(prompt=request.POST.get('message'), max_new_tokens=150, num_return_sequences=1)
     else :
         result = [{"generated_text": "HI, How can I help you?"}]

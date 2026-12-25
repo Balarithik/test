@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build application image
+        run: docker build --tag llmtest-ci .
+
+      - name: Run Django system checks
+        run: docker run --rm llmtest-ci python manage.py check
+
+      - name: Run tests
+        run: docker run --rm llmtest-ci python manage.py test --verbosity 2
