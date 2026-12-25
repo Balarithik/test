@@ -15,4 +15,4 @@ WORKDIR /app/llmtest
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn llmtest.wsgi:application --bind 0.0.0.0:${PORT:-10000}"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn llmtest.wsgi:application --bind 0.0.0.0:${PORT:-10000} --timeout 90"]
